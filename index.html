@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animated Quiz App</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(-45deg, #667eea, #764ba2, #6a11cb, #2575fc);
+            background-size: 400% 400%;
+            animation: bgmove 10s ease infinite;
+        }
+
+        @keyframes bgmove {
+            0% {
+                background-position: 0% 50%
+            }
+
+            50% {
+                background-position: 100% 50%
+            }
+
+            100% {
+                background-position: 0% 50%
+            }
+        }
+
+        #cont {
+            width: 600px;
+            max-width: 90%;
+            background: rgba(255, 255, 255, .15);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .3);
+            animation: card .7s ease;
+        }
+
+        @keyframes card {
+            from {
+                opacity: 0;
+                transform: translateY(50px) scale(.8);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        h1 {
+            color: white;
+            margin-bottom: 20px;
+            font-size: 35px;
+        }
+
+        h3 {
+            color: white;
+            margin-bottom: 20px;
+            animation: fade .5s ease;
+        }
+
+        @keyframes fade {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            margin-bottom: 20px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            color: white;
+            background: linear-gradient(45deg, #00c6ff, #0072ff);
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        #result {
+            margin-top: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+        }
+
+        #score {
+            color: white;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .loader {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 255, 255, .3);
+            border-top: 5px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: auto;
+        }
+
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div id="cont">
+        <h1>🎯 Quiz App</h1>
+        <div id="score">Score : 0</div>
+        <div class="loader"></div>
+    </div>
+
+    <script>
+
+        let score = 0;
+
+        function loadQuestion() {
+
+            let cont = document.getElementById("cont");
+
+            cont.innerHTML = `
+        <h1>🎯 Quiz App</h1>
+        <div id="score">Score : ${score}</div>
+        <div class="loader"></div>
+    `;
+
+            fetch("https://opentdb.com/api.php?amount=1")
+                .then(res => res.json())
+                .then(data => {
+
+                    let question = data.results[0];
+
+                    cont.innerHTML = `
+            <h1>🎯 Quiz App</h1>
+            <div id="score">Score : ${score}</div>
+            <h3>${question.question}</h3>
+        `;
+
+                    let select = document.createElement("select");
+
+                    let options = [
+                        question.correct_answer,
+                        ...question.incorrect_answers
+                    ];
+
+                    options.sort(() => Math.random() - 0.5);
+
+                    select.innerHTML = options.map(option =>
+                        `<option value="${option}">${option}</option>`
+                    ).join("");
+
+                    cont.appendChild(select);
+
+                    let btn = document.createElement("button");
+                    btn.innerHTML = "Submit Answer";
+
+                    let result = document.createElement("div");
+                    result.id = "result";
+
+                    btn.onclick = function () {
+
+                        if (select.value === question.correct_answer) {
+
+                            score++;
+
+                            result.innerHTML = "✅ Correct!";
+                            result.style.color = "#00ff88";
+
+                        } else {
+
+                            result.innerHTML = "❌ Wrong!<br>Correct: " + question.correct_answer;
+                            result.style.color = "#ff8080";
+                        }
+
+                        document.getElementById("score").innerHTML = `Score : ${score}`;
+
+                        setTimeout(() => {
+                            loadQuestion();
+                        }, 2000);
+                    };
+
+                    cont.appendChild(btn);
+                    cont.appendChild(result);
+
+                });
+        }
+
+        loadQuestion();
+
+    </script>
+
+</body>
+
+</html>
